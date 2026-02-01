@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Task Management System</title>
+  <link rel="stylesheet" href="color.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Student Tasks</h1>
+    <ul>
+      <li>History</li>
+      <li>Notification</li>
+      <li>Username</li>
+      <a href="index.html">Exit</a>
+    </ul>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-container">
+    <div class="summary-card total">
+      <h2>12</h2>
+      <p>Total Tasks</p>
+    </div>
+    <div class="summary-card features">
+      <h2>5</h2>
+      <p>Features</p>
+    </div>
+    <div class="summary-card progress">
+      <h2>4</h2>
+      <p>In Progress</p>
+    </div>
+    <div class="summary-card completed">
+      <h2>3</h2>
+      <p>Completed</p>
+    </div>
+  </div>
+
+  <!-- ADD NEW ASSIGNMENT -->
+  <div class="add-assignment">
+    <h3>Add New Assignment</h3>
+
+    <input type="text" placeholder="Assignment Name">
+    <input type="text" placeholder="Description">
+
+    <!-- Due Date -->
+    <label for="due-date">Due Date:</label>
+    <input type="date" id="due-date" name="due-date">
+
+    <!-- Priority -->
+    <label for="priority">Priority:</label>
+    <select id="priority" name="priority">
+      <option value="low">Low</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High</option>
+    </select>
+
+    <input type="file">
+    <button id="add-assignment-btn">Add Assignment</button>
+  </div>
+
+  <!-- TASK STAGES (Trello Style) -->
+  <div class="task-stages">
+    <div class="stage">
+      <h4>Features</h4>
+    </div>
+    <div class="stage">
+      <h4>In Progress</h4>
+    </div>
+    <div class="stage">
+      <h4>Testing</h4>
+    </div>
+    <div class="stage">
+      <h4>Done</h4>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal" id="edit-modal">
+    <div class="modal-content">
+      <h3>Edit Assignment</h3>
+      <input type="text" id="edit-name" placeholder="Assignment Name">
+      <input type="text" id="edit-desc" placeholder="Description">
+      <label for="edit-date">Due Date:</label>
+      <input type="date" id="edit-date">
+      <label for="edit-priority">Priority:</label>
+      <select id="edit-priority">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button id="save-edit-btn">Save Changes</button>
+    </div>
+  </div>
+
+  
+    <script src="java.js"></script>
+</body>
+</html>
