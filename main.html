@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Task Management System</title>
+<link rel="stylesheet" href="color.css">
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#f0f2f5; }
+  .header { display:flex; justify-content:space-between; align-items:center; padding:15px 25px; background:#0d6fc0; color:white; flex-wrap:wrap; }
+  .header h1 { font-size:22px; margin:0; }
+  .header ul { display:flex; gap:15px; list-style:none; margin:0; padding:0; flex-wrap:wrap; }
+  .header ul li, .header ul a { cursor:pointer; padding:6px 12px; border-radius:5px; color:white; text-decoration:none; transition:0.3s; }
+  .header ul li:hover, .header ul a:hover { background:rgba(255,255,255,0.2); }
+
+  .summary-container { display:flex; flex-wrap:wrap; gap:15px; margin:20px; }
+  .summary-card { flex:1; min-width:120px; padding:15px; border-radius:8px; text-align:center; color:white; }
+  .summary-card.total { background:#0d6fc0; }
+  .summary-card.features { background:#28a745; }
+  .summary-card.progress { background:#ffc107; color:#333; }
+  .summary-card.completed { background:#dc3545; }
+  .summary-card h2 { font-size:24px; margin-bottom:5px; }
+
+  .add-assignment { margin:20px; padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.2); max-width:500px; }
+  .add-assignment h3 { color:#0d6fc0; margin-bottom:15px; }
+  .add-assignment input, .add-assignment select, .add-assignment button { width:100%; padding:10px; margin-bottom:10px; border-radius:6px; border:1px solid #ccc; }
+  .add-assignment button { background:#0d6fc0; color:white; border:none; cursor:pointer; }
+  .add-assignment button:hover { background:#095a9d; }
+
+  .task-stages { display:flex; gap:15px; flex-wrap:wrap; margin:20px; }
+  .stage { flex:1; min-width:200px; background:#fff; border-radius:8px; padding:15px; min-height:250px; display:flex; flex-direction:column; }
+  .stage h4 { text-align:center; color:#0d6fc0; margin-bottom:10px; }
+
+  .task { background:#f0f8ff; margin-bottom:10px; padding:10px; border-radius:6px; font-size:14px; word-break:break-word; display:flex; flex-direction:column; }
+  .task div { margin-top:5px; }
+  .task button { font-size:12px; margin:2px 2px 0 0; padding:4px 6px; border:none; border-radius:4px; cursor:pointer; }
+  .task .delete-btn { background:#dc3545; color:white; }
+  .task .move-forward { background:#28a745; color:white; }
+  .task .move-back { background:#ffc107; color:#333; }
+  .task .edit-btn { background:#17a2b8; color:white; }
+  .task .download-btn { background:#6c757d; color:white; }
+
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+  .modal-content { background:#fff; padding:20px; border-radius:8px; width:300px; max-height:80vh; overflow-y:auto; }
+  .modal-content h4 { margin-bottom:10px; color:#0d6fc0; }
+  .modal-content button.close { background:red; width:auto; padding:4px 8px; margin-bottom:10px; }
+
+  /* LOGIN MODAL */
+  #loginModal input { margin-bottom:10px; }
+  #loginModal button { background:#0d6fc0; color:white; cursor:pointer; width:100%; padding:10px; border:none; border-radius:6px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>Student Tasks</h1>
+  <ul>
+    <li id="username"><a href="./index.html">Home</a></li>
+    <li id="username">Username</li>
+    <li id="historyBtn">History</li>
+    <li id="notifyBtn">Notification</li>
+    <a href="./log.html" id="logoutBtn">Logout</a>
+  </ul>
+</div>
+
+<!-- Summary -->
+<div class="summary-container">
+  <div class="summary-card total"><h2 id="totalCount">0</h2><p>Total Tasks</p></div>
+  <div class="summary-card features"><h2 id="featureCount">0</h2><p>Features</p></div>
+  <div class="summary-card progress"><h2 id="progressCount">0</h2><p>In Progress</p></div>
+  <div class="summary-card completed"><h2 id="doneCount">0</h2><p>Completed</p></div>
+</div>
+
+<!-- Add Task -->
+<div class="add-assignment">
+  <h3>Add New Assignment</h3>
+  <input type="text" id="task-name" placeholder="Assignment Name">
+  <input type="text" id="task-desc" placeholder="Description">
+  <label for="due-date">Due Date:</label>
+  <input type="date" id="due-date">
+  <label for="priority">Priority:</label>
+  <select id="priority">
+    <option value="Low">Low</option>
+    <option value="Medium" selected>Medium</option>
+    <option value="High">High</option>
+  </select>
+  <label for="file">Upload File:</label>
+  <input type="file" id="file">
+  <button id="submit-task-btn">Submit</button>
+</div>
+
+<!-- Task Stages -->
+<div class="task-stages">
+  <div class="stage" id="features"><h4>Features</h4></div>
+  <div class="stage" id="in-progress"><h4>In Progress</h4></div>
+  <div class="stage" id="testing"><h4>Testing</h4></div>
+  <div class="stage" id="done"><h4>Completed</h4></div>
+</div>
+
+<!-- History Modal -->
+<div class="modal" id="historyPanel">
+  <div class="modal-content">
+    <button class="close" onclick="document.getElementById('historyPanel').style.display='none'">Close</button>
+    <h4>Task History</h4>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- Notification Modal -->
+<div class="modal" id="notificationModal">
+  <div class="modal-content">
+    <button class="close" onclick="document.getElementById('notificationModal').style.display='none'">Close</button>
+    <h4>Notifications</h4>
+    <div id="notificationList"></div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <button class="close" onclick="document.getElementById('editModal').style.display='none'">Close</button>
+    <h4>Edit Task</h4>
+    <input type="text" id="edit-name" placeholder="Assignment Name">
+    <input type="text" id="edit-desc" placeholder="Description">
+    <label for="edit-date">Due Date:</label>
+    <input type="date" id="edit-date">
+    <label for="edit-priority">Priority:</label>
+    <select id="edit-priority">
+      <option value="Low">Low</option>
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+    </select>
+    <button id="save-edit-btn">Save Changes</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <h4>Login/Register</h4>
+    <input type="text" id="loginName" placeholder="Enter username">
+    <button id="loginBtn">Login/Register</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
